@@ -6,7 +6,7 @@ Simulation is like a virtual laboratory where you can experiment with different 
 
 Simulation is the process of imitating how a real-world process or system operates over time. Simulation involves creating an artificial history of a system and then observing that history. By analysing this artificial history, we can draw conclusions about the behaviour and characteristics of the real system.
 
-While simulation is often used to study real-world systems, it's more accurate to say that simulation is about studying any system where you can define rules and relationships, whether that system exists in the real world or is purely theoretical or hypothetical. While an RPG with auto-play does create an artificial history by playing the game on its own, it's usually not a good example of a simulation in the scientific sense. The main reason is that RPGs are heavily stylised and designed for entertainment, not to accurately represent a specific real-world system. There's also no real-world data to validate whether the auto-play's behaviour is accurate. The artificial history is mainly for progressing through the game's narrative and character development. However, if you were to use the auto-play mode to rigorously study the AI's decision-making process, then it could be considered a simulation environment for the AI itself, but even then, the focus is on understanding the AI, not a broader real-world process.
+While simulation is often used to study real-world systems, it's more accurate to say that simulation is about studying any system where you can define rules and relationships, whether that system exists in the real world or is purely theoretical or hypothetical. While an RPG with auto-play does create an artificial history by playing the game on its own, it's usually not a good example of a simulation in the scientific sense. The main reason is that RPGs are heavily stylised and designed for entertainment, not to accurately represent a specific real-world system. There's also no real-world data to validate whether the auto-play's behaviour is accurate. The artificial history is mainly for progressing through the game's narrative and character development. However, if you were to use the auto-play mode to rigorously study the AI's decision-making process, then it could be considered a simulation environment for the AI itself, but even then, the focus is on understanding the AI, not a broader real-world process. In short, the goal of simulation is typically inference (learning about the system) or optimisation (improving the system), whereas the goal of an RPG auto-play is progression or entertainment.
 
 A customer queue in a fast food restaurant is a great example of a real-world system. A real-world system is simply a collection of interacting components that work together to achieve a specific purpose. In the case of the restaurant queue, the components are the customers, servers, and the queue itself, and the purpose is to serve customers efficiently. We can then use simulation to study how those components interact and to optimise the system to improve things like customer waiting times.
 
@@ -34,7 +34,7 @@ However, many real-world systems are so complex that their models are virtually 
 
 There are many different ways to build a simulation model. One of the most common and powerful techniques is called discrete-event simulation (DES). It's particularly well-suited for modelling systems where things happen at specific points in time.
 
-In discrete-event simulation, we focus on the events that change the state of the system. Think of it like a series of snapshots, where each snapshot is taken only when something significant happens. The simulation then jumps from one event to the next, tracking how the system changes over time.
+In discrete-event simulation, we focus on the events that change the state of the system. Think of it like a series of snapshots, where each snapshot is taken only when something significant happens. The simulation then jumps from one event to the next, tracking how the system changes over time. To manage this, the simulation maintains an ordered list of all scheduled future events, known as the Future Event List (FEL). The simulation engine simply pulls the next-most-imminent event from the FEL, advances the clock to that event's time, and executes it.
 
 In our fast-food restaurant example, the events might be a customer arriving, a customer placing an order, a server completing an order, or a customer leaving. The simulation would focus on these events and how they affect the queue length, waiting times, and other performance metrics.
 
@@ -44,7 +44,8 @@ In our fast-food restaurant example, the events might be a customer arriving, a 
 | Event-Driven	| The simulation is driven by the occurrence of events. |
 | State Changes	| The state of the system changes only at the time of events. |
 
-# 1.4 Simulation Table
+# 1.4 Running Experiments and Replications
+
 Sometimes, we want to understand the overall performance of a system, not just what happens in a single, specific scenario. To do this, we run the simulation many times, each time with slightly different inputs, and then look at the average results. Think of it like running the fast-food restaurant for many different lunch rushes to see how it performs on average.
 
 To organise these multiple simulation runs, we use a simulation table that focuses on the inputs and outputs of each run. This table helps us understand how different factors affect the system's overall performance.
@@ -89,6 +90,7 @@ For example, our simulation table might look something like this:
 By analysing this table, we can learn how the average arrival rate and service time affect the average waiting time in the restaurant. This information can help us make better decisions about staffing levels, ordering processes, and other factors that affect the restaurant performance.
 
 # 1.5 Queueing Systems
+
 Now that we know how to organise a simulation using a simulation table, let's start applying these concepts to a specific type of system: queuing systems.
 
 A queue is simply a waiting line. We encounter queues every day – waiting in line at a fast-food restaurant, waiting for a bus, or waiting for a web page to load. Every queuing system has a few key components:
