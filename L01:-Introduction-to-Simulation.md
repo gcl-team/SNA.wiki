@@ -107,3 +107,47 @@ We can also describe a queuing system in more formal terms:
 - Queue Discipline: What's the order in which customers are served (e.g., first-come, first-served, priority-based)?
 
 By understanding these key components and characteristics, we can build a simulation model of the queuing system and use it to analyze its performance.
+
+# 1.6 Terminating vs. Non-Terminating (Steady-State) Simulations
+
+There are two primary types of discrete-event simulations:
+
+1. Terminating Simulations:
+
+These simulations have a natural, well-defined end point.
+
+Examples: A bank that opens at 9 AM and closes at 5 PM; a construction project that ends when the building is complete; a single combat scenario in a wargame.
+
+Statistics: In these systems, the initial state (an empty bank at 9 AM) is a natural part of the system's life. All data, from the beginning to the end, is typically considered valid and is included in the final statistics. These simulations do not need a warm-up period.
+
+2. Non-Terminating (Steady-State) Simulations:
+
+These simulations are intended to analyze systems that run continuously for long periods. The goal is to understand the long-term, average behavior of the system once it has "settled down."
+
+Examples: A manufacturing facility that runs 24/7; a call center that is always staffed; a computer network's long-term packet throughput; a national supply chain.
+
+Statistics: These are the systems that require a warm-up period.
+
+When we start a simulation of a steady-state system, we have to begin from some initial state. This is almost always an artificial, unrepresentative state.
+
+The Classic Example: A 24/7 Factory
+
+Imagine we want to find the average time it takes to produce a widget (the "cycle time") in a factory that runs continuously.
+
+Simulation Start (Time 0): We start the simulation. The factory is pristine, empty, and idle. There are no parts on the conveyor belts, no queues at any station.
+
+The First Widgets: The first few widgets that enter the system will fly through with unrealistic speed. They encounter no congestion and no waiting.
+
+The Bias: If we include these first few widgets in our average cycle time calculation, our result will be artificially low and not representative of the factory true, long-term performance (where queues build up and resources are contended).
+
+This effect is called initialisation bias.
+
+The Solution: The Warm-Up Period
+
+The warm-up period is the time we let the simulation run without collecting statistics to allow it to move from its artificial initial state to a more typical, "steady state."
+
+The process is:
+1. Start Simulation: The model begins running from its empty state.
+2. Warm-Up Phase: The simulation runs for a specified "warm-up time." During this phase, events are processed, queues build up, and the system becomes realistically busy. Crucially, statistics are either not collected, or they are discarded.
+3. End of Warm-Up / Start of Steady-State: At the end of the warm-up period, we command the model to reset all its statistics counters.
+4. Collection Phase: The simulation continues to run. Now, any statistics collected (like cycle time, queue length, etc.) are free from initialisation bias and are representative of the system's long-term behavior.
