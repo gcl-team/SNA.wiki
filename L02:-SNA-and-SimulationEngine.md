@@ -33,8 +33,23 @@ Why do we use `PriorityQueue`?
 - Ordering: Ensures that events are processed in the correct chronological order.
 - Performance: The use of a `PriorityQueue` ensures good performance even when the simulation involves thousands or even millions of events.
 
-Let's formally define the FEL. We can view the FEL as a sequence of events, denoted by $E = {e_1, e_2, ..., e_n}$, where each event, $e_i$, is associated with a specific time, $t_i$. The execution time, $t_i$, of event $e_1 represents the simulation clock time at which the event is scheduled to occur.
+Let's formally define the FEL. We can view the FEL as a sequence of events, denoted by $E = {e_1, e_2, ..., e_n}$, where each event, $e_i$, is associated with a specific time, $t_i$. The execution time, $t_i$, of event $e_1$ represents the simulation clock time at which the event is scheduled to occur.
 
 The key property of the FEL is that it is ordered by time. This ensures that events are processed in the correct sequence. Mathematically, this is expressed as $t_1 \leq t_2 \leq ... \leq t_n$. The simulation clock, denoted by $T$, represents the current simulation time. The simulation engine processes events from the FEL by repeatedly selecting the event with the minimum time, $t_1$ (the event at the head of the list) such that $T = t_1$.
 
 In the context of algorithmic complexity, the `PriorityQueue` implementation in .NET has a time complexity of $O(log n)$ for both enqueueing and dequeueing operations, where $n$ is the number of events in the queue. This logarithmic complexity makes `PriorityQueues` very efficient for managing large numbers of events.
+
+# 2.2 Choosing `double` for `ClockTime`
+
+We've already discussed the fundamental concepts of DES and the central role of the clock in driving the simulation. Now, let's explore a key design decision that impacts the accuracy and flexibility of our SNA library: The choice of the `double` data type for representing the `ClockTime`. 
+
+You might wonder, "Why `double`? Why not use an integer (like `int`) or a floating-point number (like `float`)?" The answer lies in the need for representing time with the necessary precision and flexibility that is critical for the proper functioning of our models.
+
+Let's consider the alternatives and their limitations. Using an integer (an `int`) might seem appealing due to its simplicity and the potential for faster mathematical operations. Integers are ideal for representing whole numbers, but time, in the real world, is rarely expressed in whole units. For example, if we were to try to represent time using only seconds, we could not express events within the second. Further, in such a system, we would need to represent all time in terms of a very small unit (e.g., milliseconds or even microseconds). This would work, but we would lose a great deal of precision and flexibility. To use integers well, we would need to choose a suitable time unit.
+
+Alternatively, we could use a `float`, a single-precision floating-point number. This gives us more precision than an integer, but at the cost of losing some precision. Also, `float` can sometimes introduce small inaccuracies due to the way floating-point numbers are stored on the computer. These minor inaccuracies could lead to errors in the precise timing of events within the simulation.
+
+`DateTime` in .NET is another option that we can consider. This data structure is designed to represent a specific moment in time, including date and time information. However, `DateTime` is generally not suitable for the `ClockTime` in DES for several reasons. First, `DateTime` includes calendar components like the year, month, and day, which are typically irrelevant in a DES simulation and add unnecessary complexity. `DateTime` also handles time zones, which are also irrelevant for most DES simulations. These properties add a performance overhead when calculating the time.
+
+The `double` data type, a double-precision floating-point number, provides the ideal solution. It gives us the necessary precision to represent a wide range of simulation times. It also offers a flexible way to represent time using a unit of our choice. For example, the `double` value might represent the number of seconds past a start time, and our simulation would be able to represent a sub-second event. Moreover, double has a wider range than float, meaning we can simulate longer time horizons without the risk of overflow. Although mathematical operations on `double` are generally slower than integer operations, the increased precision and flexibility of double make it the most suitable choice for our DES library, SNA. However, we must be aware of the inherent limitations of floating-point numbers and take care when comparing double values for equality, usually by using a small tolerance.
+
