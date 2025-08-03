@@ -103,3 +103,33 @@ Where:
 - $\hat{\theta}$ is the Monte Carlo estimate of $\theta$.
 - $N$ is the number of simulation runs.
 - $\theta_i$ is the result of the $i$-th simulation run (e.g., average waiting time, utilisation rate).
+
+# 2.6 Running the Simulation
+
+Now that we understand the role of the `SimulationProfile` and how we add events to the FEL, let's dive into the heart of the simulation process: the `Run()`.
+
+The `Run()` method orchestrates the entire simulation lifecycle. Think of it as the conductor of an orchestra, guiding the simulation from start to finish. At its core, the `Run()` method is a loop. This loop repeatedly performs a few critical steps, which form the engine of our simulation:
+
+1. Gets the next event from the FEL (the event with the earliest scheduled time);
+2. Advances the simulation clock (using `ClockTime`) to the execution time of the event;
+3. Executes the event (by calling its `Execute()` method);
+4. Checks the `IRunStrategy` to determine if a stopping condition is met.
+
+During event execution, the event code can schedule other events, which are added to the FEL. This is the primary mechanism for entities moving through the system, and the simulation model changing over time.
+
+The `IRunStrategy` is the mechanism that controls when the simulation should run. It provides a defined approach to stopping our simulation. The `IRunStrategy` gives us control over the simulation execution. The `IRunStrategy` defines the stopping conditions.
+
+SNA library provides a range of concrete implementations of the `IRunStrategy`, offering flexibility in how we can control the simulation. Different strategies offer various ways to control a simulation execution, so we can tailor the model to specific objectives.
+
+- The `AbsoluteTimeRunStrategy` runs the simulation for a fixed amount of absolute simulation time;
+- The `EventCountRunStrategy` lets us run the simulation until a specific number of events have been processed. This is particularly useful when we want to run a simulation for a fixed number of events;
+- The `DurationRunStrategy` lets us run the simulation for a specific duration of time;
+- The `ConditionalRunStrategy` provides a more flexible option, where the simulation can be run using a function that defines when to stop the simulation.
+
+The IRunStrategy interface defines two key methods: `WarmupEndTime` and `ShouldContinue()`.
+
+`WarmupEndTime` is optional. If our simulation includes a warm-up period, this property specifies the simulation time when the warm-up phase ends, allowing the model to reach a steady state before collecting statistics. 
+
+The most important method is `ShouldContinue(IRunContext runContext)`. This method is called at the beginning of each iteration of the simulation main loop. It is responsible for checking whether or not the simulation should continue.
+
+The `Run()` method, combined with the `SimulationProfile` and the `IRunStrategy`, provides a flexible and powerful way to control the simulation's execution. The `IRunStrategy` gives us complete control over when the simulation runs and when the warm-up period, if any, ends, and when the simulation finally stops.
