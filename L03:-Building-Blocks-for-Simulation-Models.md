@@ -124,3 +124,13 @@ Where:
 - $P_i$ is the probability that $i$ resources are busy.
 
 In our restaurant example, utilisation would measure the number of tables.
+
+# 3.4 Server
+
+The `Server` is the component that provides service to the Loads within our simulation. In our restaurant example, the `Server` could be a Waiter (taking orders), a Chef (preparing food), or the Cashier (processing payments). The `Server` is a key component for determining the speed of the service.
+
+The `Server<TLoad>` class encapsulates the core logic for handling this service. It us designed to manage the process of servicing the incoming Loads. For example, in a restaurant, it could be a waiter serving customers. The server has a limited capacity. Therefore, to manage this process, we need to know the structure and properties of the `Server`.
+
+First, the `Server` capacity defines how many Loads the server can handle simultaneously. For example, a waiter can serve one customer (Load) at a time. Therefore, it has a set of properties to measure the service. A server has to start servicing the Load. The `TryStartService()` method attempts to do just that. It first checks the `Capacity`. After this, the code schedules the event, the `ServiceCompletionEvent`, and the OnStateChanged() is invoked. Once the Load has been served, it has to complete the service. The HandleServiceCompletion() method completes this action. Then, it will invoke the `OnLoadDeparted()` event and `OnStateChanged()` event.
+
+By modelling a `Server` and the associated service time, we can capture the dynamics of service delivery, which is a key part of many simulations.
