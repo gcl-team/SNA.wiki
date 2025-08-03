@@ -82,3 +82,24 @@ To guarantee that each event gets a unique `EventId` even in a multi-threaded en
 After the `EventId` has been assigned, the code then uses the `lock` statement to ensure that the operation is thread-safe. This is crucial since we are manipulating the `PriorityQueue` from inside the thread. From there, the event is added to the `PriorityQueue` at the scheduled execution time.
 
 Another feature is the possibility of scheduling an event using a delay, which is relative to the current `ClockTime`. However, this scheduling is always done at an absolute time inside of the `Schedule()` method.
+
+# 2.5 Configuring the Simulation Execution with Profile
+
+Before we dive into how the simulation is executed, it is important to understand how the simulation run itself is configured. This is where the `SimulationProfile` comes into play. The `SimulationProfile` is a class that encapsulates all the settings and configurations for a single simulation run.
+
+One of the most powerful uses of simulation is to run multiple scenarios or experiments. We might want to see how the system behaves under different conditions. For example, what happens if we change the arrival rate of customers or the speed of a machine? This is how we get the most value from simulation. The `SimulationProfile` is our way of organising all the settings for each of these simulation runs. It is a container that holds all the information the `SimulationEngine` needs to run the simulation.
+
+In addition, in many real-world systems, we do not know all the inputs with certainty. For example, we may not know exactly how long it will take to serve a customer, or the exact time between customer arrivals. These inputs are often random or variable. **Monte Carlo simulation** addresses this challenge by running the simulation many times, each time with a slightly different set of inputs. Think of it like running the simulation with a range of random numbers to generate each result.
+
+How does this connect with the `SimulationProfile`? First, we identify the uncertain inputs in our simulation model. These are the parameters we do not know with certainty. Secondly, we create multiple `SimulationProfile` instances. Each profile represents a different set of inputs. These profiles are created to investigate the model behaviour under varying sets of conditions. In the profile, we set the values of our uncertain inputs to different values. Usually, these values are generated from a probability distribution.
+
+Next, we run each `SimulationProfile` using the `SimulationEngine`. Each run will produce a different result, because of the different inputs. The main reason is that the initial condition of the events, such as the arrival time, are always different. By analysing the results from all the runs, we can get a sense of the average performance of the system, as well as the range of possible outcomes and the probability of different outcomes.
+
+The basic idea of Monte Carlo can be summarised by the following. Let's say we want to estimate the value of some quantity, let's call it $\theta$. We can use Monte Carlo methods to estimate $\theta$ using the mean:
+
+$$\hat{\theta} = \frac{1}{N} \sum_{i=1}^{N} \theta_i$$
+
+Where:
+- $\hat{\theta}$ is the Monte Carlo estimate of $\theta$.
+- $N$ is the number of simulation runs.
+- $\theta_i$ is the result of the $i$-th simulation run (e.g., average waiting time, utilisation rate).
