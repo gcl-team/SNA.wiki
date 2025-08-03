@@ -30,5 +30,11 @@ How it Works:
 
 Why do we use `PriorityQueue`?
 - Efficiency: The `PriorityQueue` data structure is highly optimised for retrieving the element with the highest priority quickly, as well as for adding new elements in the correct place.
-  - Ordering: Ensures that events are processed in the correct chronological order.
-  - Performance: The use of a `PriorityQueue` ensures good performance even when the simulation involves thousands or even millions of events.
+- Ordering: Ensures that events are processed in the correct chronological order.
+- Performance: The use of a `PriorityQueue` ensures good performance even when the simulation involves thousands or even millions of events.
+
+Let's formally define the FEL. We can view the FEL as a sequence of events, denoted by $E = {e_1, e_2, ..., e_n}$, where each event, $e_i$, is associated with a specific time, $t_i$. The execution time, $t_i$, of event $e_1 represents the simulation clock time at which the event is scheduled to occur.
+
+The key property of the FEL is that it is ordered by time. This ensures that events are processed in the correct sequence. Mathematically, this is expressed as $t_1 \leq t_2 \leq ... \leq t_n$. The simulation clock, denoted by $T$, represents the current simulation time. The simulation engine processes events from the FEL by repeatedly selecting the event with the minimum time, $t_1$ (the event at the head of the list) such that $T = t_1$.
+
+In the context of algorithmic complexity, the `PriorityQueue` implementation in .NET has a time complexity of $O(log n)$ for both enqueueing and dequeueing operations, where $n$ is the number of events in the queue. This logarithmic complexity makes `PriorityQueues` very efficient for managing large numbers of events.
