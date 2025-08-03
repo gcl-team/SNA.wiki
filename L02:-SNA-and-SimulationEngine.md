@@ -41,7 +41,7 @@ In the context of algorithmic complexity, the `PriorityQueue` implementation in 
 
 # 2.2 Choosing `double` for `ClockTime`
 
-We've already discussed the fundamental concepts of DES and the central role of the clock in driving the simulation. Now, let's explore a key design decision that impacts the accuracy and flexibility of our SNA library: The choice of the `double` data type for representing the `ClockTime`. 
+We have already discussed the fundamental concepts of DES and the central role of the clock in driving the simulation. Now, let's explore a key design decision that impacts the accuracy and flexibility of our SNA library: The choice of the `double` data type for representing the `ClockTime`. 
 
 You might wonder, "Why `double`? Why not use an integer (like `int`) or a floating-point number (like `float`)?" The answer lies in the need for representing time with the necessary precision and flexibility that is critical for the proper functioning of our models.
 
@@ -53,3 +53,16 @@ Alternatively, we could use a `float`, a single-precision floating-point number.
 
 The `double` data type, a double-precision floating-point number, provides the ideal solution. It gives us the necessary precision to represent a wide range of simulation times. It also offers a flexible way to represent time using a unit of our choice. For example, the `double` value might represent the number of seconds past a start time, and our simulation would be able to represent a sub-second event. Moreover, double has a wider range than float, meaning we can simulate longer time horizons without the risk of overflow. Although mathematical operations on `double` are generally slower than integer operations, the increased precision and flexibility of double make it the most suitable choice for our DES library, SNA. However, we must be aware of the inherent limitations of floating-point numbers and take care when comparing double values for equality, usually by using a small tolerance.
 
+# 2.3 Concurrency and the Role of `lock`
+
+Modern computer systems often have multiple processing units (cores), and many applications benefit from using them. This means we might want to execute parts of our simulation concurrently, using multiple threads or tasks to speed up the process. For example, it might be desirable to run the code for individual events on separate threads, allowing events to execute in parallel. However, to introduce this concept, there must be thread-safety considerations.
+
+When multiple threads access and modify shared resources (like the FEL or parts of the simulation model), we must ensure that these accesses happen in a controlled manner. Without this, we can introduce race conditions, where the results of our simulation become unpredictable and incorrect.
+
+To address this challenge, we use mechanisms for synchronisation. One of the most fundamental synchronisation tools in C# is the `lock` statement. In our `SimulationEngine`, `lock` ensures that only one thread can access and modify a particular critical section of code at any given time.
+
+When a thread enters a `lock` block, it attempts to acquire an exclusive lock on a specific object (often referred to as a lock object). If the lock is available, the thread acquires the lock and can safely execute the code inside the block. If the lock is already held by another thread, the current thread blocks (waits) until the lock becomes available. When the thread exits the `lock` block (or an exception occurs), the lock is released, allowing another waiting thread to acquire it.
+
+In the SNA `SimulationEngine` code, the `lock` statement is used to protect the FEL. Remember, the FEL is a `PriorityQueue`, and we need to be sure that only one thread is manipulating the `PriorityQueue` at a time, or we could get corrupted data. This is how the SimulationEngine makes it thread-safe.
+
+Using `lock` is essential for building robust, concurrent applications. However, it is also important to be aware of the potential drawbacks because excessive locking can reduce performance if many threads are constantly competing for the same locks. This is why we try to ensure that our lock sections are as small as possible. Also, if threads lock multiple resources in different orders, that could cause a deadlock.
