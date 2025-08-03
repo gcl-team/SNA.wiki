@@ -1,6 +1,6 @@
 Now that we understand the core concepts of DES and the role of the `SimulationEngine`, we can begin to construct actual simulation models. Think of the simulation model as a set of building blocks, that we can combine in various ways to model the behaviour of a system. In our SNA library, we have a few essential building blocks: `Generator`, `SimQueue`, `Server`, and `ResourcePool`.
 
-Let's consider the types of systems we are working on. We typically model these systems by tracking their "activities". In a bank, customers arrive, they wait in lines, and they are served by tellers. The process generates **Loads**. We can think of these Loads as entities or objects that travel through our simulation model and are "processed." The Load represents the entities that move through the system. Each Load would represent, for example, a customer in a restaurant or a part in a manufacturing line. These loads flow through our simulation, experiencing various transformations and interactions.
+Let's consider the types of systems we are working on. We typically model these systems by tracking their "activities". In a restaurant, customers arrive, they wait in lines, and they are served by waiters. The process generates **Loads**. We can think of these Loads as entities or objects that travel through our simulation model and are "processed." The Load represents the entities that move through the system. Each Load would represent, for example, a customer in a restaurant or a part in a manufacturing line. These loads flow through our simulation, experiencing various transformations and interactions.
 
 These fundamental building blocks let us capture these interactions by modelling:
 - Generator: The source of these loads, such as customers;
@@ -34,3 +34,70 @@ This is the probability of seeing $k$ arrivals in a time interval of length $\ta
 In the example of a restaurant, the generator would create each new customer. The Generator also knows how often to generate new customers. It determines the time between customer arrivals. This is controlled using a random number generator and an inter-arrival time distribution. We can configure this generator using an inter-arrival time function.
 
 When the generator is activated (which can be set to happen at simulation time 0), it schedules a new event called `GeneratorArriveEvent`. The customer will join the system. We can deactivate the generator using the `ScheduleStopGenerating` method, in which case the `IsActive` property will become false. The `ScheduleStartGenerating` method then sets a start time. Finally, the `HandleLoadGeneration()` method will generate the event again by calling a method that depends on the simulation model.
+
+# 3.2 Queue
+
+In many systems, Loads do not immediately receive service. They often need to wait before they can be processed. In our simulation models, we represent this waiting using a Queue. As we discussed, in a restaurant, the waiting line for tables is an example of a queue.
+
+A Queue is, at its core, a waiting line. Our SNA library `SimQueue<TLoad>` class is designed for this. It provides a structured way to manage the order in which Loads are processed.
+
+In order to enqueue loads to the Queue, we use the `TryScheduleEnqueue` method. This method schedules a new event, the `EnqueueEvent`, to add a load to the queue. The method attempts to add each Load and schedules an enqueue event. If the capacity has already reached the upper limit, the load cannot be enqueued, and the Load will balk. Balking means it will not be placed in the queue. Then, we also have the `TriggerDequeueAttempt` method. Finally, the `toDequeue` property controls whether an item can be dequeued from the queue, and this can be controlled using the method `ScheduleUpdateToDequeue`.
+
+There are a few important properties of the Queue:
+- Occupancy: The current number of Loads in the queue;
+- Capacity: The maximum number of Loads the queue can hold. If the queue is full when a new Load tries to enqueue, that Load might be balked;
+- Queue Discipline: The order that we are trying to enqueue events. `TryScheduleEnqueue` will be called.
+
+The occupancy of the queue, $Q(t)$, is a random variable that represents the number of Loads present in the queue at a given point in simulation time $t$. The value of $Q(t)$ changes when Loads arrive (enqueue) or depart (dequeue). This can be described with the following formula:
+
+```math
+Q(t) = \begin{cases}
+Q(t^-) + 1 & \text{if an arrival occurs at time } t \
+Q(t^-) - 1 & \text{if a departure occurs at time } t \
+Q(t^-) & \text{otherwise}
+\end{cases}
+```
+
+For queuing systems, we can use the theory of Markov Chains to calculate the probabilities and performance of queuing systems. Specifically, we can use matrices to describe the state transitions, which can be the basis for the M/M/c/K/.
+
+```math
+Q=\begin{pmatrix}
+-\lambda & \lambda \
+\mu & -(\mu+\lambda) & \lambda \
+&2\mu & -(2\mu+\lambda) & \lambda \
+&&3\mu & -(3\mu+\lambda) & \lambda \
+&&&&\ddots\
+&&&&c\mu & -(c\mu+\lambda) & \lambda \
+&&&&&c\mu & -(c\mu+\lambda) & \lambda \
+&&&&&&c\mu & -(c\mu+\lambda) & \lambda \
+&&&&&&&\ddots\
+\end{pmatrix}
+```
+
+Where:
+- $\lambda$ is the arrival rate;
+- $\mu$ is the service rate per server;
+- $c$ is the number of servers.
+
+To find the steady-state probabilities of each state, we must resolve the following system of equations.
+
+
+$$\mathbf{Q}\mathbf{p} = \mathbf{0}$$
+
+Where:
+- $Q$ is the transition rate matrix;
+- $p$ is the vector of steady-state probabilities.
+
+Queues, by their nature, often have a capacity limit, i.e. the maximum number of Loads they can hold. What happens when a new Load arrives at the queue, but the queue is already full? This is where the concept of balking comes into play.
+
+Balking is the term used to describe a situation where a Load chooses not to enter a queue because the queue is already full. In other words, the Load balks at entering the queue. In our restaurant example, if the queue is full, and the customer is not able to wait.
+
+Balking can significantly affect the performance of the system. For example, when the queue is not able to accept more customers, the rate of the service is affected, and, therefore, the number of Load that can be processed. We can measure a "balk rate", i.e. the ratio of balked loads to total arrivals. In a restaurant model, balking would represent customers who decide not to wait for a table because the waiting list is too long, and in that case, we would be recording that customers balked by some metric.
+
+To quantify the impact of balking, we can define the balking probability and balking rate. The balking rate, $ρ_b$, is the proportion of arriving Loads that balk over a given period. We can estimate the balking rate by measuring the proportion of Load who balk during the simulation. For example, the balking rate is calculated using the following formula:
+
+
+$$ρ_b = \frac{\text{Number of Balked Loads}}{\text{Total Number of Arrivals}}$$
+
+
+By managing the flow of items into and out of the queue, the Queue component provides a realistic model of waiting and service in our simulation.
