@@ -5,7 +5,7 @@ Let's consider the types of systems we are working on. We typically model these 
 These fundamental building blocks let us capture these interactions by modelling:
 - Generator: The source of these loads, such as customers;
 - Queue: Where these loads may wait, for example, the waiting area in a restaurant;
-- ResourcePool: The resources needed to process each load, such as tables;
+- Resource Pool: The resources needed to process each load, such as tables;
 - Server: The service itself, such as a waiter taking orders and a chef preparing food.
 
 # 3.1 Generator
@@ -99,5 +99,28 @@ To quantify the impact of balking, we can define the balking probability and bal
 
 $$ρ_b = \frac{\text{Number of Balked Loads}}{\text{Total Number of Arrivals}}$$
 
-
 By managing the flow of items into and out of the queue, the Queue component provides a realistic model of waiting and service in our simulation.
+
+# 3.3 Resource Pool
+
+In many systems, entities need access to limited resources to receive service. Think of tellers in a bank, machines in a factory, or tables in a restaurant. These resources are often shared among many loads, and the number of these resources is limited. This is where the `ResourcePool` comes into play.
+
+The `ResourcePool` is used to model the availability and allocation of these resources. The resources managed in the `ResourcePool` are shared with the loads that have to go through the system. This is a fundamental concept.
+
+The `ResourcePool<TResource>` class from our SNA library is designed to represent a pool of such resources. The `ResourcePool` maintains a list of available resources and allows Loads to acquire them when needed and release them when they are finished. For instance, in a restaurant, the ResourcePool might represent the set of available tables. When a customer (Load) arrives and can be seated, the `TryAcquire` method is called. If there is a resource available, the method returns a reference to that resource. If there are no resources available, it returns `null`. Finally, the `Release` method returns a resource to the pool, making it available for reuse.
+
+It is important to understand the key difference between a `Queue` and a `ResourcePool`. A `Queue` holds Loads waiting to be served. A `ResourcePool` holds the resources that provide the service. In the restaurant example, the `Queue` is where customers wait for a table (a Load), and the `ResourcePool` is the set of tables themselves (resources).
+
+Separating these two concepts between a `Queue` and a `ResourcePool` allows for more accurate modelling. A Load can be in a `Queue` waiting for a resource, and then, once a resource is available, the Load can acquire it and begin being served. By separating them, we can model and track the waiting time and the resource utilisation independently.
+
+The amount of resources that are being used. We can calculate this in the following way:
+
+
+$$\text{Resource Utilisation} = \frac{\sum_{i=1}^{c} i * P_i}{\text{Total Capacity}}$$
+
+Where:
+- $c$ is the number of resources;
+- $i$ is the number of busy resources;
+- $P_i$ is the probability that $i$ resources are busy.
+
+In our restaurant example, utilisation would measure the number of tables.
