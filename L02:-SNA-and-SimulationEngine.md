@@ -66,3 +66,19 @@ When a thread enters a `lock` block, it attempts to acquire an exclusive lock on
 In the SNA `SimulationEngine` code, the `lock` statement is used to protect the FEL. Remember, the FEL is a `PriorityQueue`, and we need to be sure that only one thread is manipulating the `PriorityQueue` at a time, or we could get corrupted data. This is how the SimulationEngine makes it thread-safe.
 
 Using `lock` is essential for building robust, concurrent applications. However, it is also important to be aware of the potential drawbacks because excessive locking can reduce performance if many threads are constantly competing for the same locks. This is why we try to ensure that our lock sections are as small as possible. Also, if threads lock multiple resources in different orders, that could cause a deadlock.
+
+# 2.4 Scheduling Events
+
+Now, let's examine how we add events to the system.
+
+The `Schedule()` method is the critical mechanism for adding new events to the FEL. This is where the simulation engine receives instructions about when specific events should occur, which in turn governs the sequence of actions in our simulation.
+
+This method takes two key parameters: First, the `AbstractEvent` itself, which represents the action to be taken. Secondly, it takes a `double` value representing the time at which the event should occur. This time is always in simulation time units, as the `ClockTime` of the simulation is set in these units.
+
+Before an event is placed in the FEL, it is assigned a unique identifier: the `EventId`. The `EventId` is essential for tracing, debugging, and understanding the execution flow of events. This ensures that each event in the simulation can be uniquely identified and tracked throughout its lifecycle.
+
+To guarantee that each event gets a unique `EventId` even in a multi-threaded environment, we use the `Interlocked.Increment()` method. `Interlocked.Increment()` is a thread-safe operation in .NET. It is designed for situations where multiple threads might be trying to update a shared counter (in this case, the internal `_eventCounter`). It performs an **atomic increment**. This means that the increment operation is guaranteed to complete without interruption from other threads.
+
+After the `EventId` has been assigned, the code then uses the `lock` statement to ensure that the operation is thread-safe. This is crucial since we are manipulating the `PriorityQueue` from inside the thread. From there, the event is added to the `PriorityQueue` at the scheduled execution time.
+
+Another feature is the possibility of scheduling an event using a delay, which is relative to the current `ClockTime`. However, this scheduling is always done at an absolute time inside of the `Schedule()` method.
