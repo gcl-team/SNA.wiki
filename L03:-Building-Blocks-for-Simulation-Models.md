@@ -29,7 +29,7 @@ While we are focusing on the exponential distribution for inter-arrival times, i
 
 $$P(X = k) = \frac{e^{-\lambda \tau} (\lambda \tau)^k}{k!}$$
 
-This is the probability of seeing $k$ arrivals in a time interval of length $\tau$, where $lambda$ is the average arrival rate. Note that the average number of arrivals is $\lambda \tau$.
+This is the probability of seeing $k$ arrivals in a time interval of length $\tau$, where $\lambda$ is the average arrival rate. Note that the average number of arrivals is $\lambda \tau$.
 
 In the example of a restaurant, the generator would create each new customer. The Generator also knows how often to generate new customers. It determines the time between customer arrivals. This is controlled using a random number generator and an inter-arrival time distribution. We can configure this generator using an inter-arrival time function.
 
