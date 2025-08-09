@@ -134,3 +134,44 @@ The `Server<TLoad>` class encapsulates the core logic for handling this service.
 First, the `Server` capacity defines how many Loads the server can handle simultaneously. For example, a waiter can serve one customer (Load) at a time. Therefore, it has a set of properties to measure the service. A server has to start servicing the Load. The `TryStartService()` method attempts to do just that. It first checks the `Capacity`. After this, the code schedules the event, the `ServiceCompletionEvent`, and the OnStateChanged() is invoked. Once the Load has been served, it has to complete the service. The HandleServiceCompletion() method completes this action. Then, it will invoke the `OnLoadDeparted()` event and `OnStateChanged()` event.
 
 By modelling a `Server` and the associated service time, we can capture the dynamics of service delivery, which is a key part of many simulations.
+
+3.5 Interfaces
+
+One of the most fundamental decisions we made was to heavily utilise interfaces. What are interfaces, and why are they so important?
+
+In essence, an interface defines a contract. It specifies what methods and properties a class must have without dictating how those methods are implemented. This approach is a cornerstone of good object-oriented design and offers several significant benefits in our simulation context.
+
+Interfaces allow us to decouple our components. For example, consider the `IScheduler` interface, which defines the methods for scheduling events. The SimulationEngine implements this interface. This means that any class that uses the `IScheduler` (like our simulation model components) does not need to know the specifics of how events are scheduled; it only needs to know that they can be scheduled. This makes the system more modular and allows us to change the scheduling implementation (e.g., to support different priority schemes or event management strategies) without affecting the rest of the system.
+
+Another advantage of using interface is providing extensibility. Extensibility means that we can easily add new features and behaviours to the simulation engine without modifying the core code. This is incredibly important, as simulation requirements often change or become more complex over time. We need a system that can adapt and grow.
+
+The `IRunStrategy` interface is a key enabler of this extensibility. Its purpose is to determine how the simulation runs, encompassing when it stops, and, optionally, whether or not it includes a warm-up period. This single responsibility makes it powerful and flexible.
+
+Imagine we need to run simulations with very specific behaviours. For instance, we might need the simulation to run for a fixed duration, or perhaps we want to run the simulation until a specific number of events are executed, or you might want to stop the simulation if some metric reaches a certain value. Without a well-designed approach to extensibility, adding these different stopping conditions would quickly lead to problems. We might need to modify the core `SimulationEngine` code, introduce complicated conditional logic, and make it harder to maintain and test our code.
+
+With the `IRunStrategy` interface, extending the simulation behaviour becomes incredibly straightforward. All we need to do is create a new class that implements the `IRunStrategy` interface. Within this new class, we implement the `ShouldContinue(IRunContext runContext)` method. This method contains the logic to determine when the simulation should stop. We might check the simulation time, count the number of events, or evaluate other specific conditions, all based on information provided by the `IRunContext`. When we run the simulation, we configure the `SimulationEngine` to use our new `IRunStrategy`.
+
+The advantages of this approach are numerous. We do not need to modify the core `SimulationEngine` code, keeping the core logic clean and stable. When we are adding a new strategy, our new strategy is separate and isolated, preventing it from interfering with other components. The `IRunStrategy` is also easily testable in isolation and is reusable across different simulation models. This design provides a great deal of flexibility, allowing for easy switching between different simulation run behaviours.
+
+Finally, the clear separation of concerns between the `IRunStrategy` and the `SimulationEngine` ensures that each component focuses on its specific task, promoting a more maintainable and robust system. Therefore, the `IRunStrategy` interface, and the design of our interfaces in general, provides a powerful mechanism for extending the functionality of our simulation engine without compromising its core design or introducing unnecessary complexity. This allows us to easily adapt the simulation engine to a wide range of scenarios, empowering us to create sophisticated and flexible simulation models.
+
+3.6 Interface Segregation Principle (ISP)
+
+Now, let's talk about the design of these two interfaces, `IScheduler` and `IRunContext`, and why we chose to separate them. At first glance, they might seem like they could be combined into one interface, but splitting them offers significant advantages. It is a great example of the Interface Segregation Principle, a core principle of SOLID design.
+
+The `IScheduler` interface has a single, clear responsibility: To schedule events. This is the interface that the `SimulationModel` uses to schedule events, such as a customer arriving at a restaurant or a part entering the manufacturing line. It exposes only the necessary functionality for scheduling events. This makes the `IScheduler` easy to understand, test, and use.
+
+The `SimulationModel` only needs the ability to request that events be scheduled. The `SimulationModel` does not need to know the internal details of how the `SimulationEngine` manages the FEL. It calls the `Schedule` method, and the `SimulationEngine` handles the rest. By using an interface, we keep the model focused on what needs to be done and the SimulationEngine focused on how those events are executed.
+
+The interface ensures that the implementation detail is hidden, and the `SimulationModel` does not get tightly coupled with the implementation.
+
+The `IRunContext` interface focuses on providing context to the `IRunStrategy` during the simulation run. The `IRunStrategy` needs access to the current simulation time `ClockTime` and the number of executed events `ExecutedEventCount` to determine when to stop the simulation. The `IRunContext` is a read-only interface. The `IRunStrategy` cannot modify the simulation state directly through this interface.
+
+Now, let's connect our choices to the ISP, which is part of the SOLID principles. SOLID is an acronym representing five important principles for designing object-oriented software: 
+1. Single Responsibility Principle, 
+2. Open/Closed Principle, 
+3. Liskov Substitution Principle, 
+4. Interface Segregation Principle (ISP), and
+5. Dependency Inversion Principle.
+
+ISP states that clients should not be forced to depend on methods they do not use. In other words, a class should not be forced to implement interfaces that it does not need. The more specific our interfaces are, the better. The ISP is about avoiding "fat" interfaces. A "fat" interface is one that defines a large number of methods, some of which are irrelevant to certain implementing classes. Thus, our `IScheduler` interface is designed for a specific purpose: Scheduling events. The `IRunContext` interface is also designed for a specific purpose: Providing read-only simulation context. The interfaces are small and focused, making it easier to modify one component without affecting others.
