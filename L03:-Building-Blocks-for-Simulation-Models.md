@@ -175,3 +175,20 @@ Now, let's connect our choices to the ISP, which is part of the SOLID principles
 5. Dependency Inversion Principle.
 
 ISP states that clients should not be forced to depend on methods they do not use. In other words, a class should not be forced to implement interfaces that it does not need. The more specific our interfaces are, the better. The ISP is about avoiding "fat" interfaces. A "fat" interface is one that defines a large number of methods, some of which are irrelevant to certain implementing classes. Thus, our `IScheduler` interface is designed for a specific purpose: Scheduling events. The `IRunContext` interface is also designed for a specific purpose: Providing read-only simulation context. The interfaces are small and focused, making it easier to modify one component without affecting others.
+
+# 3.7 Dependency Injection and the Dependency Inversion Principle (DIP)
+
+Now that we understand how interfaces provide contracts and enable extensibility, let's discuss the mechanism that brings it all together: Dependency Injection. This technique is the practical application of the Dependency Inversion Principle, which is the "D" in the SOLID design principles.
+
+The DIP states two things: First, that high-level modules should not depend on low-level modules; both should depend on abstractions (like interfaces). Second, abstractions should not depend on details; details should depend on abstractions. This might sound complex, but it simply means that we should avoid having a class directly create the objects it needs to do its job. Instead, those objects, or "dependencies," should be supplied from the outside. The process of supplying these dependencies is called **Dependency Injection**.
+
+A perfect illustration of this principle is the constructor of our `SimulationEngine`. The `SimulationEngine` is our high-level module; its primary responsibility is to orchestrate the simulation run. To do its job, it needs several other components: A simulation model to execute, a logging mechanism, a run strategy, and potentially a tracer. These are its dependencies—the low-level details.
+
+If we look at the `SimulationEngine` code, we will not find lines that create these dependencies. If we did that, the SimulationEngine would be tightly coupled to those specific implementations, making it rigid and difficult to test or modify. Instead, the `SimulationEngine` constructor accepts a single `SimulationProfile` object. This profile acts as a container for all the dependencies the engine needs. The specific model, logger factory, and run strategy are all configured outside of the engine and passed in through this profile. The `SimulationEngine` does not know or care how these objects were created; it only knows that they fulfil the contracts defined by their respective interfaces, like `ISimulationModel` and `IRunStrategy`. This is Dependency Injection in action.
+
+The benefits of this approach are immense. It makes the `SimulationEngine` incredibly flexible. We can run a simulation of a restaurant model or a manufacturing model simply by providing a different `SimulationProfile` with the appropriate model instance. The engine itself does not change at all.
+
+This design also dramatically improves testability. When we want to unit test the `SimulationEngine`, we can easily create a `SimulationProfile` containing mock dependencies. For instance, we can inject a mock `ISimulationModel` to test how the engine handles event processing, or we can use the `NullLogger` to run tests without generating any log output. This allows us to test the engine logic in isolation.
+
+Finally, it enhances maintainability. Imagine we want to switch from logging to the console to logging to a file. We do not need to touch the `SimulationEngine` code. We only need to change the configuration where we create the `SimulationProfile` to provide a different logger factory. By following the DIP, we have created a system where components are decoupled, independently replaceable, and highly adaptable, which are all hallmarks of a robust and professional software architecture.
+
