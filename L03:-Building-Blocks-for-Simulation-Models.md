@@ -135,7 +135,7 @@ First, the `Server` capacity defines how many Loads the server can handle simult
 
 By modelling a `Server` and the associated service time, we can capture the dynamics of service delivery, which is a key part of many simulations.
 
-3.5 Interfaces
+# 3.5 Interfaces
 
 One of the most fundamental decisions we made was to heavily utilise interfaces. What are interfaces, and why are they so important?
 
@@ -155,7 +155,7 @@ The advantages of this approach are numerous. We do not need to modify the core 
 
 Finally, the clear separation of concerns between the `IRunStrategy` and the `SimulationEngine` ensures that each component focuses on its specific task, promoting a more maintainable and robust system. Therefore, the `IRunStrategy` interface, and the design of our interfaces in general, provides a powerful mechanism for extending the functionality of our simulation engine without compromising its core design or introducing unnecessary complexity. This allows us to easily adapt the simulation engine to a wide range of scenarios, empowering us to create sophisticated and flexible simulation models.
 
-3.6 Interface Segregation Principle (ISP)
+# 3.6 Interface Segregation Principle (ISP)
 
 Now, let's talk about the design of these two interfaces, `IScheduler` and `IRunContext`, and why we chose to separate them. At first glance, they might seem like they could be combined into one interface, but splitting them offers significant advantages. It is a great example of the Interface Segregation Principle, a core principle of SOLID design.
 
