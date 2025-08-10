@@ -20,7 +20,7 @@ We achieve this by using a "bridge" library, `Serilog.Extensions.Logging`, which
 
 Even though we had all our logs streaming beautifully into Seq, we faced a new problem because our log was a flat, interleaved list of events. We could see what happened, but we could not follow the story of a single simulation event from start to finish. To solve this, we need to connect the dots using correlation IDs.
 
-This is where Serilog `LogContext` becomes our most powerful tool. Think of `LogContext` as an "ambient" bag of properties that travels with our code execution. By using LogContext.PushProperty, we can add contextual information. We added two key IDs: a `ProfileRunI`d to tag every log message from an entire simulation run, and a `TraceId` to tag all logs related to the lifecycle of a single event.
+This is where Serilog `LogContext` becomes our most powerful tool. Think of `LogContext` as an "ambient" bag of properties that travels with our code execution. By using `LogContext.PushProperty`, we can add contextual information. We added two key IDs: a `ProfileRunId` to tag every log message from an entire simulation run, and a `TraceId` to tag all logs related to the lifecycle of a single event.
 
 We have been on a journey from `Console.WriteLine` to a fully instrumented, traceable simulation engine. We do not do this just to have fancy-looking logs. We did it to gain deep, actionable insight into our models. With this system, we can now answer incredibly complex questions: 
 - Show me all the logs for simulation run X;
