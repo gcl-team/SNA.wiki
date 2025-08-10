@@ -29,3 +29,15 @@ We have been on a journey from `Console.WriteLine` to a fully instrumented, trac
 - Graph the queue length over time by extracting it from the [LOAD GENERATED] events.
 
 We have moved beyond simply logging what happened; we have built a system that allows us to understand why it happened. This is the foundation of effective debugging, performance analysis, and building confidence in our simulation results.
+
+# 4.4 Three Pillars of Observability
+
+Observability is more than just logging. It is the ability to ask arbitrary questions about our system internal state just by observing its external outputs. The industry has settled on three key types of output, i.e. the Three Pillars of Observability, that allow us to do this.
+
+The first pillar is **Logs**. This is the one we are all most familiar with. A log is a record of a discrete, point-in-time event. It is the most granular and detailed pillar. When our simulation logs `[LOAD GENERATED] SimTime: 57.01`, that is a log. When we configured Serilog and sent structured data to Seq, we were building a best-in-class logging system. The key takeaway here is that structured logs are the foundation of modern observability. They answer the question: "What happened at this specific moment?"
+
+The second pillar is **Metrics**. Metrics are numerical aggregations of data measured over time. They are lightweight, cheap to store, and fantastic for dashboards and alerting. When we look at the Seq "Ingestion" screen and see a graph of "events/minute," we are looking at a metric. Our simulation result, `Executed 8 events during simulation`, is a raw number that could be turned into a metric like "total events per run." Metrics are about the overall health and performance of the system. They do not tell uswhy an individual event failed, but they will tell us if our overall failure rate is increasing. They answer the question: "How is my system doing overall?"
+
+The third and final pillar is **Traces**. If logs are snapshots and metrics are the EKG, then a trace is a full MRI scan of a single operation. A trace tells the story of a request or a task as it flows through all the different parts of a system. It is a collection of all the logs and operations related to a single "cause," all stitched together with correlation IDs. Our `TraceId` and `SpanId` are about building this third pillar. Traces are essential for debugging complex, distributed behavior. They answer the question: "Why did this specific operation behave the way it did?"
+
+By understanding these three pillars, we will have a powerful mental framework. When we are debugging our simulation, we can thus ask ourselves what kind of question we are trying to answer. Do we need to know what happened? Look at the logs. Do we need to know the overall performance? Look at the metrics. Do we need to understand the detailed story of one specific event journey? Look at the trace. The system we have built allows us to do all three.
